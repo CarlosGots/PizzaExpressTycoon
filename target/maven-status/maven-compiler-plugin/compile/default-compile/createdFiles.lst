@@ -5,6 +5,7 @@ com\mycompany\pizzaexpresstycoon\basedatos\Conexion.class
 com\mycompany\pizzaexpresstycoon\PizzaExpressTycoon.class
 com\mycompany\pizzaexpresstycoon\dao\PartidaDAO.class
 com\mycompany\pizzaexpresstycoon\modelos\Rol.class
+vistas\JuegoFrame.class
 com\mycompany\pizzaexpresstycoon\modelos\Producto.class
 com\mycompany\pizzaexpresstycoon\modelos\Sucursal.class
 com\mycompany\pizzaexpresstycoon\dao\UsuarioDAO.class
