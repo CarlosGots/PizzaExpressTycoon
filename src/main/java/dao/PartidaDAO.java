@@ -1,0 +1,64 @@
+package com.mycompany.pizzaexpresstycoon.dao;
+
+import com.mycompany.pizzaexpresstycoon.basedatos.Conexion;
+import com.mycompany.pizzaexpresstycoon.modelos.Partida;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class PartidaDAO {
+
+    public int insertar(Partida p) {
+        String sql = "INSERT INTO partidas (id_usuario, id_sucursal, nivel_alcanzado) VALUES (?, ?, ?)";
+        try {
+            Connection con = Conexion.getConexion();
+            PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setInt(1, p.getIdUsuario());
+            ps.setInt(2, p.getIdSucursal());
+            ps.setInt(3, p.getNivelAlcanzado());
+            ps.executeUpdate();
+            ResultSet rs = ps.getGeneratedKeys();
+            if (rs.next()) return rs.getInt(1);
+        } catch (SQLException e) {
+            System.out.println("Error insertando partida: " + e.getMessage());
+        }
+        return -1;
+    }
+
+    public boolean finalizar(int idPartida, int nivelAlcanzado) {
+        String sql = "UPDATE partidas SET fecha_fin = NOW(), nivel_alcanzado = ? WHERE id_partida = ?";
+        try {
+            Connection con = Conexion.getConexion();
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, nivelAlcanzado);
+            ps.setInt(2, idPartida);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error finalizando partida: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public List<Partida> obtenerPorUsuario(int idUsuario) {
+        List<Partida> lista = new ArrayList<>();
+        String sql = "SELECT * FROM partidas WHERE id_usuario = ? ORDER BY fecha_inicio DESC";
+        try {
+            Connection con = Conexion.getConexion();
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, idUsuario);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Partida p = new Partida();
+                p.setIdPartida(rs.getInt("id_partida"));
+                p.setIdUsuario(rs.getInt("id_usuario"));
+                p.setIdSucursal(rs.getInt("id_sucursal"));
+                p.setNivelAlcanzado(rs.getInt("nivel_alcanzado"));
+                lista.add(p);
+            }
+        } catch (SQLException e) {
+            System.out.println("Error obteniendo partidas: " + e.getMessage());
+        }
+        return lista;
+    }
+}
