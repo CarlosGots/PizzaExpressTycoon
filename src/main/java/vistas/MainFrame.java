@@ -764,7 +764,12 @@ footer.add(btnRanking);
             contentArea.revalidate();
             contentArea.repaint();
         });
-        btnUsuarios.addActionListener(e -> registrarUsuario());
+      btnUsuarios.addActionListener(e -> {
+    contentArea.removeAll();
+    contentArea.add(crearPanelUsuarios(), BorderLayout.CENTER);
+    contentArea.revalidate();
+    contentArea.repaint();
+});
         btnEstadisticas.addActionListener(e -> {
             contentArea.removeAll();
             contentArea.add(crearPanelEstadisticasGlobales(), BorderLayout.CENTER);
@@ -782,50 +787,112 @@ footer.add(btnRanking);
         mainPanel.add(menuPanel, BorderLayout.WEST);
         mainPanel.add(contentArea, BorderLayout.CENTER);
         return mainPanel;
+        
+        
     }
 
     private JPanel crearPanelSucursales() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(new Color(45, 45, 45));
+    JPanel panel = new JPanel(new BorderLayout());
+    panel.setBackground(new Color(45, 45, 45));
 
-        JLabel lbl = new JLabel("Gestion de Sucursales", SwingConstants.CENTER);
-        lbl.setForeground(Color.ORANGE);
-        lbl.setFont(new Font("Arial", Font.BOLD, 16));
-        panel.add(lbl, BorderLayout.NORTH);
+    JLabel lbl = new JLabel("Gestion de Sucursales", SwingConstants.CENTER);
+    lbl.setForeground(Color.ORANGE);
+    lbl.setFont(new Font("Arial", Font.BOLD, 16));
+    panel.add(lbl, BorderLayout.NORTH);
 
-        String[] columnas = {"ID", "Nombre", "Direccion"};
-        JTable tabla = new JTable(cargarSucursales(), columnas);
-        tabla.setBackground(new Color(55, 55, 55));
-        tabla.setForeground(Color.WHITE);
-        tabla.setGridColor(Color.GRAY);
-        panel.add(new JScrollPane(tabla), BorderLayout.CENTER);
+    String[] columnas = {"ID", "Nombre", "Direccion"};
+    JTable tabla = new JTable(cargarSucursales(), columnas);
+    tabla.setBackground(new Color(55, 55, 55));
+    tabla.setForeground(Color.WHITE);
+    tabla.setGridColor(Color.GRAY);
+    panel.add(new JScrollPane(tabla), BorderLayout.CENTER);
 
-        JPanel botones = new JPanel();
-        botones.setBackground(new Color(45, 45, 45));
-        JButton btnAgregar = new JButton("Nueva Sucursal");
-        btnAgregar.setBackground(Color.ORANGE);
-        btnAgregar.addActionListener(e -> {
-            JTextField txtNombre = new JTextField();
-            JTextField txtDireccion = new JTextField();
-            Object[] fields = {"Nombre:", txtNombre, "Direccion:", txtDireccion};
-            int op = JOptionPane.showConfirmDialog(null, fields, "Nueva Sucursal", JOptionPane.OK_CANCEL_OPTION);
-            if (op == JOptionPane.OK_OPTION) {
-                try (Connection conn = Conexion.getConexion();
-                     PreparedStatement ps = conn.prepareStatement(
-                         "INSERT INTO sucursales (nombre_sucursal, direccion) VALUES (?, ?)")) {
-                    ps.setString(1, txtNombre.getText().trim());
-                    ps.setString(2, txtDireccion.getText().trim());
-                    ps.executeUpdate();
-                    JOptionPane.showMessageDialog(null, "Sucursal creada.");
-                } catch (SQLException ex) {
-                    JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
-                }
+    JPanel botones = new JPanel();
+    botones.setBackground(new Color(45, 45, 45));
+
+    JButton btnAgregar = new JButton("Nueva Sucursal");
+    JButton btnEditar = new JButton("Editar");
+    JButton btnEliminar = new JButton("Eliminar");
+    btnAgregar.setBackground(Color.ORANGE);
+    btnEditar.setBackground(new Color(60, 120, 200));
+    btnEditar.setForeground(Color.WHITE);
+    btnEliminar.setBackground(new Color(180, 50, 50));
+    btnEliminar.setForeground(Color.WHITE);
+
+    btnAgregar.addActionListener(e -> {
+        JTextField txtNombre = new JTextField();
+        JTextField txtDireccion = new JTextField();
+        Object[] fields = {"Nombre:", txtNombre, "Direccion:", txtDireccion};
+        int op = JOptionPane.showConfirmDialog(null, fields, "Nueva Sucursal", JOptionPane.OK_CANCEL_OPTION);
+        if (op == JOptionPane.OK_OPTION) {
+            try (Connection conn = Conexion.getConexion();
+                 PreparedStatement ps = conn.prepareStatement(
+                     "INSERT INTO sucursales (nombre_sucursal, direccion) VALUES (?, ?)")) {
+                ps.setString(1, txtNombre.getText().trim());
+                ps.setString(2, txtDireccion.getText().trim());
+                ps.executeUpdate();
+                JOptionPane.showMessageDialog(null, "Sucursal creada.");
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
             }
-        });
-        botones.add(btnAgregar);
-        panel.add(botones, BorderLayout.SOUTH);
-        return panel;
-    }
+        }
+    });
+
+    btnEditar.addActionListener(e -> {
+        int fila = tabla.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(null, "Selecciona una sucursal primero.");
+            return;
+        }
+        int idSucursal = (int) tabla.getValueAt(fila, 0);
+        JTextField txtNombre = new JTextField((String) tabla.getValueAt(fila, 1));
+        JTextField txtDireccion = new JTextField((String) tabla.getValueAt(fila, 2));
+        Object[] fields = {"Nombre:", txtNombre, "Direccion:", txtDireccion};
+        int op = JOptionPane.showConfirmDialog(null, fields, "Editar Sucursal", JOptionPane.OK_CANCEL_OPTION);
+        if (op == JOptionPane.OK_OPTION) {
+            try (Connection conn = Conexion.getConexion();
+                 PreparedStatement ps = conn.prepareStatement(
+                     "UPDATE sucursales SET nombre_sucursal = ?, direccion = ? WHERE id_sucursal = ?")) {
+                ps.setString(1, txtNombre.getText().trim());
+                ps.setString(2, txtDireccion.getText().trim());
+                ps.setInt(3, idSucursal);
+                ps.executeUpdate();
+                JOptionPane.showMessageDialog(null, "Sucursal actualizada.");
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
+            }
+        }
+    });
+
+    btnEliminar.addActionListener(e -> {
+        int fila = tabla.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(null, "Selecciona una sucursal primero.");
+            return;
+        }
+        int idSucursal = (int) tabla.getValueAt(fila, 0);
+        int confirm = JOptionPane.showConfirmDialog(null,
+            "Esta seguro que desea eliminar esta sucursal?",
+            "Confirmar", JOptionPane.YES_NO_OPTION);
+        if (confirm == JOptionPane.YES_OPTION) {
+            try (Connection conn = Conexion.getConexion();
+                 PreparedStatement ps = conn.prepareStatement(
+                     "DELETE FROM sucursales WHERE id_sucursal = ?")) {
+                ps.setInt(1, idSucursal);
+                ps.executeUpdate();
+                JOptionPane.showMessageDialog(null, "Sucursal eliminada.");
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(null, "No se puede eliminar, tiene usuarios o partidas asociadas.");
+            }
+        }
+    });
+
+    botones.add(btnAgregar);
+    botones.add(btnEditar);
+    botones.add(btnEliminar);
+    panel.add(botones, BorderLayout.SOUTH);
+    return panel;
+}
 
     private Object[][] cargarSucursales() {
         List<Object[]> lista = new ArrayList<>();
@@ -843,30 +910,77 @@ footer.add(btnRanking);
     }
 
     private void registrarUsuario() {
-        JTextField txtNombre = new JTextField();
-        JTextField txtUsername = new JTextField();
-        JPasswordField txtPassword = new JPasswordField();
-        String[] roles = {"jugador", "admin_tienda", "superadmin"};
-        JComboBox<String> cmbRol = new JComboBox<>(roles);
+    JTextField txtNombre = new JTextField();
+    JTextField txtUsername = new JTextField();
+    JPasswordField txtPassword = new JPasswordField();
+    String[] roles = {"jugador", "admin_tienda"};
+    JComboBox<String> cmbRol = new JComboBox<>(roles);
 
-        Object[] fields = {"Nombre:", txtNombre, "Username:", txtUsername, "Password:", txtPassword, "Rol:", cmbRol};
-        int op = JOptionPane.showConfirmDialog(null, fields, "Registrar Usuario", JOptionPane.OK_CANCEL_OPTION);
-        if (op == JOptionPane.OK_OPTION) {
-            try (Connection conn = Conexion.getConexion();
-                 PreparedStatement ps = conn.prepareStatement(
-                     "INSERT INTO usuarios (nombre, username, password, id_rol, id_sucursal) " +
-                     "VALUES (?, ?, ?, (SELECT id_rol FROM roles WHERE nombre_rol = ?), 1)")) {
-                ps.setString(1, txtNombre.getText().trim());
-                ps.setString(2, txtUsername.getText().trim());
-                ps.setString(3, new String(txtPassword.getPassword()).trim());
-                ps.setString(4, (String) cmbRol.getSelectedItem());
-                ps.executeUpdate();
-                JOptionPane.showMessageDialog(null, "Usuario registrado correctamente.");
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
+    // Cargar sucursales
+    List<Object[]> sucursales = new ArrayList<>();
+    try (Connection conn = Conexion.getConexion();
+         PreparedStatement ps = conn.prepareStatement("SELECT id_sucursal, nombre_sucursal FROM sucursales");
+         ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            sucursales.add(new Object[]{rs.getInt(1), rs.getString(2)});
+        }
+    } catch (SQLException e) {
+        System.out.println("Error cargando sucursales: " + e.getMessage());
+    }
+
+    String[] nombresSucursales = sucursales.stream()
+        .map(s -> (String) s[1])
+        .toArray(String[]::new);
+    JComboBox<String> cmbSucursal = new JComboBox<>(nombresSucursales);
+
+    Object[] fields = {
+        "Nombre:", txtNombre,
+        "Username:", txtUsername,
+        "Password:", txtPassword,
+        "Rol:", cmbRol,
+        "Sucursal:", cmbSucursal
+    };
+
+    int op = JOptionPane.showConfirmDialog(null, fields, "Registrar Usuario", JOptionPane.OK_CANCEL_OPTION);
+    if (op == JOptionPane.OK_OPTION) {
+        String username = txtUsername.getText().trim();
+        if (username.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "El username no puede estar vacio.");
+            return;
+        }
+
+        // Validar username duplicado
+        try (Connection conn = Conexion.getConexion();
+             PreparedStatement ps = conn.prepareStatement(
+                 "SELECT COUNT(*) FROM usuarios WHERE username = ?")) {
+            ps.setString(1, username);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next() && rs.getInt(1) > 0) {
+                JOptionPane.showMessageDialog(null, "Ese username ya existe, elegí otro.");
+                return;
             }
+        } catch (SQLException e) {
+            System.out.println("Error validando username: " + e.getMessage());
+        }
+
+        int idSucursalSeleccionada = (int) sucursales.get(cmbSucursal.getSelectedIndex())[0];
+
+        try (Connection conn = Conexion.getConexion();
+             PreparedStatement ps = conn.prepareStatement(
+                 "INSERT INTO usuarios (nombre, username, password, id_rol, id_sucursal) " +
+                 "VALUES (?, ?, ?, (SELECT id_rol FROM roles WHERE nombre_rol = ?), ?)")) {
+            ps.setString(1, txtNombre.getText().trim());
+            ps.setString(2, username);
+            ps.setString(3, new String(txtPassword.getPassword()).trim());
+            ps.setString(4, (String) cmbRol.getSelectedItem());
+            ps.setInt(5, idSucursalSeleccionada);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(null, "Usuario registrado correctamente.");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
         }
     }
+}
 
     private JPanel crearPanelEstadisticasGlobales() {
         JPanel panel = new JPanel(new BorderLayout());
@@ -974,5 +1088,80 @@ footer.add(btnRanking);
         if (s[1].equals(elegida)) return (int) s[0];
     }
     return (int) sucursales.get(0)[0];
+}
+    
+    private JPanel crearPanelUsuarios() {
+    JPanel panel = new JPanel(new BorderLayout());
+    panel.setBackground(new Color(45, 45, 45));
+
+    JLabel lbl = new JLabel("Gestion de Usuarios", SwingConstants.CENTER);
+    lbl.setForeground(Color.ORANGE);
+    lbl.setFont(new Font("Arial", Font.BOLD, 16));
+    panel.add(lbl, BorderLayout.NORTH);
+
+    String[] columnas = {"ID", "Nombre", "Username", "Rol", "Sucursal"};
+    List<Object[]> lista = new ArrayList<>();
+    try (Connection conn = Conexion.getConexion();
+         PreparedStatement ps = conn.prepareStatement(
+             "SELECT u.id_usuario, u.nombre, u.username, r.nombre_rol, s.nombre_sucursal " +
+             "FROM usuarios u " +
+             "JOIN roles r ON u.id_rol = r.id_rol " +
+             "JOIN sucursales s ON u.id_sucursal = s.id_sucursal");
+         ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            lista.add(new Object[]{rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5)});
+        }
+    } catch (SQLException e) {
+        System.out.println("Error cargando usuarios: " + e.getMessage());
+    }
+
+    JTable tabla = new JTable(lista.toArray(new Object[0][]), columnas);
+    tabla.setBackground(new Color(55, 55, 55));
+    tabla.setForeground(Color.WHITE);
+    tabla.setGridColor(Color.GRAY);
+    panel.add(new JScrollPane(tabla), BorderLayout.CENTER);
+
+    JPanel botones = new JPanel();
+    botones.setBackground(new Color(45, 45, 45));
+
+    JButton btnNuevo = new JButton("Nuevo Usuario");
+    JButton btnEliminar = new JButton("Eliminar Usuario");
+    btnNuevo.setBackground(Color.ORANGE);
+    btnEliminar.setBackground(new Color(180, 50, 50));
+    btnEliminar.setForeground(Color.WHITE);
+
+    btnNuevo.addActionListener(e -> registrarUsuario());
+
+    btnEliminar.addActionListener(e -> {
+        int fila = tabla.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(null, "Selecciona un usuario primero.");
+            return;
+        }
+        String username = (String) tabla.getValueAt(fila, 2);
+        if (username.equals("superadmin") || username.equals("admin")) {
+            JOptionPane.showMessageDialog(null, "No se puede eliminar este usuario.");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(null,
+            "Eliminar usuario " + username + "?",
+            "Confirmar", JOptionPane.YES_NO_OPTION);
+        if (confirm == JOptionPane.YES_OPTION) {
+            try (Connection conn = Conexion.getConexion();
+                 PreparedStatement ps = conn.prepareStatement(
+                     "DELETE FROM usuarios WHERE id_usuario = ?")) {
+                ps.setInt(1, (int) tabla.getValueAt(fila, 0));
+                ps.executeUpdate();
+                JOptionPane.showMessageDialog(null, "Usuario eliminado.");
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
+            }
+        }
+    });
+
+    botones.add(btnNuevo);
+    botones.add(btnEliminar);
+    panel.add(botones, BorderLayout.SOUTH);
+    return panel;
 }
 }
