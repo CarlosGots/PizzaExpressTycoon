@@ -41,14 +41,23 @@ public class MainFrame extends JFrame {
         showMainForRole(usuario);
     }
 
-    private void initUI() {
-        setTitle("Pizza Express Tycoon");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 700);
-        setLocationRelativeTo(null);
-        contentPanel = new JPanel(new BorderLayout());
-        setContentPane(contentPanel);
-    }
+   private void initUI() {
+    setTitle("Pizza Express Tycoon");
+    setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    setSize(1000, 700);
+    setLocationRelativeTo(null);
+
+    JPanel topBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
+    topBar.setBackground(new Color(15, 15, 15));
+    topBar.add(crearBotonCerrarSesion());
+
+    contentPanel = new JPanel(new BorderLayout());
+
+    JPanel wrapper = new JPanel(new BorderLayout());
+    wrapper.add(topBar, BorderLayout.NORTH);
+    wrapper.add(contentPanel, BorderLayout.CENTER);
+    setContentPane(wrapper);
+}
 
     public void showMainForRole(Usuario usuario) {
         String rol = usuario.getNombreRol();
@@ -71,48 +80,73 @@ public class MainFrame extends JFrame {
         contentPanel.repaint();
     }
 
-    private JPanel createGamePanel(Usuario usuario) {
-        JPanel mainPanel = new JPanel(new BorderLayout());
-        mainPanel.setBackground(new Color(35, 35, 35));
+   private JPanel createGamePanel(Usuario usuario) {
+    JPanel mainPanel = new JPanel(new BorderLayout());
+    mainPanel.setBackground(new Color(35, 35, 35));
 
-        JPanel header = new JPanel(new GridLayout(1, 4));
-        header.setBackground(new Color(25, 25, 25));
-        header.setPreferredSize(new Dimension(0, 60));
+    JPanel header = new JPanel(new GridLayout(1, 4));
+    header.setBackground(new Color(25, 25, 25));
+    header.setPreferredSize(new Dimension(0, 60));
 
-        lblTiempo = new JLabel("Tiempo: 3:00", SwingConstants.CENTER);
-        lblNivel = new JLabel("Nivel: 1", SwingConstants.CENTER);
-        lblPuntaje = new JLabel("Puntaje: 0", SwingConstants.CENTER);
-        lblPedidosActivos = new JLabel("Pedidos: 0/5", SwingConstants.CENTER);
+    lblTiempo = new JLabel("Tiempo: 3:00", SwingConstants.CENTER);
+    lblNivel = new JLabel("Nivel: 1", SwingConstants.CENTER);
+    lblPuntaje = new JLabel("Puntaje: 0", SwingConstants.CENTER);
+    lblPedidosActivos = new JLabel("Pedidos: 0/5", SwingConstants.CENTER);
 
-        for (JLabel lbl : new JLabel[]{lblTiempo, lblNivel, lblPuntaje, lblPedidosActivos}) {
-            lbl.setForeground(Color.ORANGE);
-            lbl.setFont(new Font("Arial", Font.BOLD, 16));
-            header.add(lbl);
-        }
-
-        panelPedidos = new JPanel();
-        panelPedidos.setLayout(new BoxLayout(panelPedidos, BoxLayout.Y_AXIS));
-        panelPedidos.setBackground(new Color(45, 45, 45));
-        JScrollPane scroll = new JScrollPane(panelPedidos);
-
-        JPanel footer = new JPanel();
-        footer.setBackground(new Color(25, 25, 25));
-        JButton btnIniciar = new JButton("INICIAR PARTIDA");
-        btnIniciar.setBackground(Color.ORANGE);
-        btnIniciar.setForeground(Color.BLACK);
-        btnIniciar.setFont(new Font("Arial", Font.BOLD, 16));
-        btnIniciar.setPreferredSize(new Dimension(200, 45));
-        btnIniciar.addActionListener(e -> {
-            btnIniciar.setEnabled(false);
-            iniciarPartida(usuario);
-        });
-        footer.add(btnIniciar);
-
-        mainPanel.add(header, BorderLayout.NORTH);
-        mainPanel.add(scroll, BorderLayout.CENTER);
-        mainPanel.add(footer, BorderLayout.SOUTH);
-        return mainPanel;
+    for (JLabel lbl : new JLabel[]{lblTiempo, lblNivel, lblPuntaje, lblPedidosActivos}) {
+        lbl.setForeground(Color.ORANGE);
+        lbl.setFont(new Font("Arial", Font.BOLD, 16));
+        header.add(lbl);
     }
+
+    panelPedidos = new JPanel();
+    panelPedidos.setLayout(new BoxLayout(panelPedidos, BoxLayout.Y_AXIS));
+    panelPedidos.setBackground(new Color(45, 45, 45));
+    JScrollPane scroll = new JScrollPane(panelPedidos);
+
+    JPanel footer = new JPanel();
+    footer.setBackground(new Color(25, 25, 25));
+    JButton btnIniciar = new JButton("INICIAR PARTIDA");
+    btnIniciar.setBackground(Color.ORANGE);
+    btnIniciar.setForeground(Color.BLACK);
+    btnIniciar.setFont(new Font("Arial", Font.BOLD, 16));
+    btnIniciar.setPreferredSize(new Dimension(200, 45));
+
+    btnIniciar.addActionListener(e -> {
+        int idSucursalElegida = elegirSucursal();
+        btnIniciar.setEnabled(false);
+        Usuario usuarioConSucursal = new Usuario();
+        usuarioConSucursal.setIdUsuario(usuario.getIdUsuario());
+        usuarioConSucursal.setNombre(usuario.getNombre());
+        usuarioConSucursal.setUsername(usuario.getUsername());
+        usuarioConSucursal.setNombreRol(usuario.getNombreRol());
+        usuarioConSucursal.setIdSucursal(idSucursalElegida);
+        iniciarPartida(usuarioConSucursal);
+    });
+
+    footer.add(btnIniciar);
+    JButton btnRanking = new JButton("Ver Ranking");
+btnRanking.setBackground(new Color(60, 60, 60));
+btnRanking.setForeground(Color.WHITE);
+btnRanking.setFont(new Font("Arial", Font.BOLD, 14));
+btnRanking.setPreferredSize(new Dimension(150, 45));
+btnRanking.addActionListener(e -> {
+    JDialog dialog = new JDialog();
+    dialog.setTitle("Ranking de Jugadores");
+    dialog.setSize(500, 400);
+    dialog.setLocationRelativeTo(null);
+    dialog.add(crearPanelRanking());
+    dialog.setVisible(true);
+});
+
+footer.add(btnRanking);
+    mainPanel.add(header, BorderLayout.NORTH);
+    mainPanel.add(scroll, BorderLayout.CENTER);
+    mainPanel.add(footer, BorderLayout.SOUTH);
+    return mainPanel;
+    
+    
+}
 
     private void iniciarPartida(Usuario usuario) {
         Partida partida = new Partida();
@@ -408,31 +442,42 @@ public class MainFrame extends JFrame {
     }
 
     private void finalizarPartida(Usuario usuario) {
-        if (scheduler != null) scheduler.shutdownNow();
+    if (scheduler != null) scheduler.shutdownNow();
 
-        PartidaDAO partidaDAO = new PartidaDAO();
-        partidaDAO.finalizar(idPartidaActual, nivelActual);
-
-        try (Connection conn = Conexion.getConexion();
-             PreparedStatement ps = conn.prepareStatement(
-                 "INSERT INTO puntajes (id_partida, puntaje_total) VALUES (?, ?)")) {
-            ps.setInt(1, idPartidaActual);
-            ps.setInt(2, puntajeActual);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            System.out.println("Error guardando puntaje: " + e.getMessage());
-        }
-
-        JOptionPane.showMessageDialog(null,
-            "Partida finalizada!\nPuntaje: " + puntajeActual +
-            "\nNivel alcanzado: " + nivelActual +
-            "\nPedidos completados: " + pedidosCompletados,
-            "Fin de Partida", JOptionPane.INFORMATION_MESSAGE);
-
-        panelPedidos.removeAll();
-        panelPedidos.revalidate();
-        panelPedidos.repaint();
+    // Marcar pedidos activos restantes como NO_ENTREGADO
+    try (Connection conn = Conexion.getConexion();
+         PreparedStatement ps = conn.prepareStatement(
+             "UPDATE pedidos SET estado = 'NO_ENTREGADO' WHERE id_partida = ? " +
+             "AND estado IN ('RECIBIDA', 'PREPARANDO', 'EN_HORNO')")) {
+        ps.setInt(1, idPartidaActual);
+        ps.executeUpdate();
+    } catch (SQLException e) {
+        System.out.println("Error cerrando pedidos: " + e.getMessage());
     }
+
+    PartidaDAO partidaDAO = new PartidaDAO();
+    partidaDAO.finalizar(idPartidaActual, nivelActual);
+
+    try (Connection conn = Conexion.getConexion();
+         PreparedStatement ps = conn.prepareStatement(
+             "INSERT INTO puntajes (id_partida, puntaje_total) VALUES (?, ?)")) {
+        ps.setInt(1, idPartidaActual);
+        ps.setInt(2, puntajeActual);
+        ps.executeUpdate();
+    } catch (SQLException e) {
+        System.out.println("Error guardando puntaje: " + e.getMessage());
+    }
+
+    JOptionPane.showMessageDialog(null,
+        "Partida finalizada!\nPuntaje: " + puntajeActual +
+        "\nNivel alcanzado: " + nivelActual +
+        "\nPedidos completados: " + pedidosCompletados,
+        "Fin de Partida", JOptionPane.INFORMATION_MESSAGE);
+
+    panelPedidos.removeAll();
+    panelPedidos.revalidate();
+    panelPedidos.repaint();
+}
 
     private JPanel createStoreDashboardPanel(Usuario usuario) {
         JPanel mainPanel = new JPanel(new BorderLayout());
@@ -504,6 +549,20 @@ public class MainFrame extends JFrame {
         btn.setMaximumSize(new Dimension(180, 40));
         return btn;
     }
+    
+    private JButton crearBotonCerrarSesion() {
+    JButton btnCerrar = new JButton("Cerrar Sesion");
+    btnCerrar.setBackground(new Color(180, 50, 50));
+    btnCerrar.setForeground(Color.WHITE);
+    btnCerrar.setFont(new Font("Arial", Font.BOLD, 12));
+    btnCerrar.setFocusPainted(false);
+    btnCerrar.addActionListener(e -> {
+        if (scheduler != null) scheduler.shutdownNow();
+        dispose();
+        new LoginFrame().setVisible(true);
+    });
+    return btnCerrar;
+}
 
     private JPanel crearPanelProductos(Usuario usuario) {
         JPanel panel = new JPanel(new BorderLayout());
@@ -880,4 +939,40 @@ public class MainFrame extends JFrame {
         p.add(lbl, BorderLayout.CENTER);
         return p;
     }
+    
+    private int elegirSucursal() {
+    List<Object[]> sucursales = new ArrayList<>();
+    try (Connection conn = Conexion.getConexion();
+         PreparedStatement ps = conn.prepareStatement("SELECT id_sucursal, nombre_sucursal FROM sucursales");
+         ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            sucursales.add(new Object[]{rs.getInt(1), rs.getString(2)});
+        }
+    } catch (SQLException e) {
+        System.out.println("Error cargando sucursales: " + e.getMessage());
+    }
+
+    if (sucursales.isEmpty()) return 1;
+
+    String[] nombres = sucursales.stream()
+        .map(s -> (String) s[1])
+        .toArray(String[]::new);
+
+    String elegida = (String) JOptionPane.showInputDialog(
+        null,
+        "Selecciona la sucursal donde quieres trabajar:",
+        "Elegir Sucursal",
+        JOptionPane.QUESTION_MESSAGE,
+        null,
+        nombres,
+        nombres[0]
+    );
+
+    if (elegida == null) return (int) sucursales.get(0)[0];
+
+    for (Object[] s : sucursales) {
+        if (s[1].equals(elegida)) return (int) s[0];
+    }
+    return (int) sucursales.get(0)[0];
+}
 }
