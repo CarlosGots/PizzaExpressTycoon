@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DAO responsable de todas las operaciones relacionadas con usuarios:
+ * para las operaciones relacionadas con usuarios como:
  * autenticacion, consulta, registro y listado.
  */
 public class UsuarioDAO {

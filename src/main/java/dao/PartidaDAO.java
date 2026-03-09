@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DAO responsable de gestionar el ciclo de vida de las partidas en la base de datos.
+ * con esta clase manejamos el iclo de vida de las partidas en la base de datos.
  * Permite crear, finalizar y consultar partidas de cada jugador.
  */
 public class PartidaDAO {
